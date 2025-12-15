@@ -1,10 +1,7 @@
 'use client';
 
-import { block } from '@/shared/lib/bem';
+import { Box, Container } from '@mui/material';
 import { Header } from '../Header/Header';
-import './Layout.module.css';
-
-const b = block('layout');
 
 export type LayoutProps = {
   children: React.ReactNode;
@@ -13,20 +10,35 @@ export type LayoutProps = {
 };
 
 export const Layout = ({ children, user = null, onLogout }: LayoutProps) => {
-  // TODO: Implement layout component with BEM classes
-
   return (
-    <div className={b()}>
-      <div className={b('header')}>
-        <Header user={user} onLogout={onLogout} />
-      </div>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <Header user={user} onLogout={onLogout} />
 
-      <main className={b('main')}>{children}</main>
+      <Container
+        component="main"
+        maxWidth="lg"
+        sx={{
+          flex: 1,
+          py: 4,
+          px: 3,
+        }}
+      >
+        {children}
+      </Container>
 
-      <footer className={b('footer')}>
-        <p>&copy; 2024 TODO App</p>
-      </footer>
-    </div>
+      <Box
+        component="footer"
+        sx={{
+          py: 2,
+          px: 2,
+          mt: 'auto',
+          backgroundColor: (theme) => theme.palette.grey[200],
+          textAlign: 'center',
+        }}
+      >
+        &copy; 2024 TODO App
+      </Box>
+    </Box>
   );
 };
 

@@ -15,32 +15,32 @@
     "prisma:studio": "prisma studio"
   },
   "dependencies": {
-    "next": "14.2.19",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "@mui/material": "5.16.9",
     "@emotion/react": "11.13.5",
     "@emotion/styled": "11.13.5",
+    "@mui/icons-material": "^5.16.9",
+    "@mui/material": "5.16.9",
     "@prisma/client": "5.22.0",
     "bcrypt": "5.1.1",
+    "bem-cn-lite": "4.1.0",
     "jsonwebtoken": "9.0.2",
-    "bem-cn-lite": "4.1.0"
+    "next": "14.2.19",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "14.3.1",
+    "@types/bcrypt": "5.0.2",
+    "@types/jsonwebtoken": "9.0.7",
     "@types/node": "20.17.9",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
-    "@types/bcrypt": "5.0.2",
-    "@types/jsonwebtoken": "9.0.7",
-    "typescript": "5.7.2",
-    "prisma": "5.22.0",
-    "@playwright/test": "1.49.1",
-    "vitest": "1.6.0",
-    "@testing-library/react": "14.3.1",
-    "@testing-library/jest-dom": "6.6.3",
     "@vitejs/plugin-react": "4.3.4",
     "eslint": "8.57.1",
-    "eslint-config-next": "14.2.19"
+    "eslint-config-next": "14.2.19",
+    "prisma": "5.22.0",
+    "typescript": "5.7.2",
+    "vitest": "1.6.0"
   }
 }
-

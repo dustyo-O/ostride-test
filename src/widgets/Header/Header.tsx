@@ -1,10 +1,7 @@
 'use client';
 
-import { block } from '@/shared/lib/bem';
+import { AppBar, Toolbar, Typography, Box, Chip } from '@mui/material';
 import { Button } from '@/shared/ui/Button/Button';
-import './Header.module.css';
-
-const b = block('header');
 
 export type HeaderProps = {
   user: { email: string } | null;
@@ -12,25 +9,30 @@ export type HeaderProps = {
 };
 
 export const Header = ({ user, onLogout }: HeaderProps) => {
-  // TODO: Implement header component with BEM classes
-
   return (
-    <header className={b()}>
-      <div className={b('logo')}>
-        <h1>TODO App</h1>
-      </div>
+    <AppBar position="static">
+      <Toolbar>
+        <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+          TODO App
+        </Typography>
 
-      {user && (
-        <nav className={b('nav')}>
-          <span className={b('user')}>{user.email}</span>
-          {onLogout && (
-            <Button size="small" onClick={onLogout} className={b('logout')}>
-              Logout
-            </Button>
-          )}
-        </nav>
-      )}
-    </header>
+        {user && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Chip label={user.email} color="default" variant="outlined" sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)' }} />
+            {onLogout && (
+              <Button
+                size="small"
+                variant="secondary"
+                onClick={onLogout}
+                data-testid="logout-button"
+              >
+                Logout
+              </Button>
+            )}
+          </Box>
+        )}
+      </Toolbar>
+    </AppBar>
   );
 };
 

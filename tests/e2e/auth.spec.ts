@@ -192,5 +192,53 @@ test.describe('User Authentication', () => {
     await context1.close();
     await context2.close();
   });
+
+  test('Logged in user is redirected from login page to todos', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const todosPage = new TodosPage(page);
+
+    // Set auth token to simulate logged in user
+    await page.goto('/');
+    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+
+    // Try to access login page
+    await loginPage.navigate();
+
+    // Should be redirected to todos page
+    await page.waitForURL('/todos', { timeout: 5000 });
+    expect(await todosPage.isOnTodosPage()).toBe(true);
+  });
+
+  test('Logged in user is redirected from register page to todos', async ({ page }) => {
+    const registerPage = new RegisterPage(page);
+    const todosPage = new TodosPage(page);
+
+    // Set auth token to simulate logged in user
+    await page.goto('/');
+    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+
+    // Try to access register page
+    await registerPage.navigate();
+
+    // Should be redirected to todos page
+    await page.waitForURL('/todos', { timeout: 5000 });
+    expect(await todosPage.isOnTodosPage()).toBe(true);
+  });
+
+  test('Logged out user is redirected from todos page to login', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const todosPage = new TodosPage(page);
+
+    // Ensure no auth token (logged out)
+    await page.goto('/');
+    await AuthFixtures.removeAuthToken(page);
+
+    // Try to access todos page
+    await todosPage.navigate();
+
+    // Should be redirected to login page
+    await page.waitForURL('/', { timeout: 5000 });
+    expect(await loginPage.isOnLoginPage()).toBe(true);
+  });
 });
 
