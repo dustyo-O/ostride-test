@@ -2,7 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Typography, Box, Alert } from '@mui/material';
+import {
+  Typography,
+  Box,
+  Alert,
+  TextField,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  IconButton,
+} from '@mui/material';
 import { Layout } from '@/widgets/Layout/Layout';
 import { TodoList } from '@/features/todo-management/ui/TodoList/TodoList';
 import { TodoForm } from '@/features/todo-management/ui/TodoForm/TodoForm';
@@ -21,12 +31,29 @@ export default function TodosPage() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState<'all' | 'completed' | 'incomplete'>('all');
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Load todos from API
   const loadTodos = async () => {
     try {
       setLoading(true);
-      const result = await FetchUtils.fetchWithAuth<{ todos: Todo[] }>('/api/todos');
+
+      // Build query params
+      const params = new URLSearchParams();
+      if (filter === 'completed') {
+        params.set('completed', 'true');
+      } else if (filter === 'incomplete') {
+        params.set('completed', 'false');
+      }
+      if (searchTerm.trim()) {
+        params.set('search', searchTerm.trim());
+      }
+
+      const queryString = params.toString();
+      const url = queryString ? `/api/todos?${queryString}` : '/api/todos';
+
+      const result = await FetchUtils.fetchWithAuth<{ todos: Todo[] }>(url);
       setTodos(result.todos);
       setError('');
     } catch (err) {
@@ -64,6 +91,13 @@ export default function TodosPage() {
     // Load todos
     loadTodos();
   }, [router]);
+
+  // Reload todos when filter or search changes
+  useEffect(() => {
+    if (userEmail) {
+      loadTodos();
+    }
+  }, [filter, searchTerm]);
 
   const handleAddTodo = async (data: { title: string; description: string }) => {
     try {
@@ -129,6 +163,30 @@ export default function TodosPage() {
     }
   };
 
+  const handleReorder = async (reorderedTodos: Todo[]) => {
+    // Update local state immediately for smooth UX
+    setTodos(reorderedTodos);
+
+    // Update each todo's order in the backend
+    try {
+      // Update only the todos whose order changed
+      const updatePromises = reorderedTodos.map(async (todo, index) => {
+        if (todo.order !== index) {
+          await FetchUtils.fetchWithAuth(`/api/todos/${todo.id}`, {
+            method: 'PUT',
+            body: { order: index },
+          });
+        }
+      });
+
+      await Promise.all(updatePromises);
+    } catch (err) {
+      setError('Failed to update todo order');
+      // Reload todos to get correct state
+      await loadTodos();
+    }
+  };
+
   const handleLogout = () => {
     FetchUtils.removeAuthToken();
     router.push('/');
@@ -152,12 +210,52 @@ export default function TodosPage() {
           </Alert>
         )}
 
+        {/* Filter and Search Controls */}
+        <Box sx={{ mb: 3, display: 'flex', gap: 2, alignItems: 'center' }}>
+          <FormControl size="small" sx={{ minWidth: 150 }}>
+            <InputLabel id="filter-label">Filter</InputLabel>
+            <Select
+              labelId="filter-label"
+              value={filter}
+              label="Filter"
+              onChange={(e) => setFilter(e.target.value as typeof filter)}
+              data-testid="filter-select"
+            >
+              <MenuItem value="all">All</MenuItem>
+              <MenuItem value="completed">Completed</MenuItem>
+              <MenuItem value="incomplete">Incomplete</MenuItem>
+            </Select>
+          </FormControl>
+
+          <TextField
+            size="small"
+            label="Search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search todos..."
+            sx={{ flex: 1, maxWidth: 300 }}
+            data-testid="search-input"
+            InputProps={{
+              endAdornment: searchTerm && (
+                <IconButton
+                  size="small"
+                  onClick={() => setSearchTerm('')}
+                  data-testid="clear-search-button"
+                >
+                  ×
+                </IconButton>
+              ),
+            }}
+          />
+        </Box>
+
         <TodoForm onSubmit={handleAddTodo} />
         <TodoList
           todos={todos}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onToggleComplete={handleToggleComplete}
+          onReorder={handleReorder}
         />
         <TodoEditModal
           todo={editingTodo}

@@ -4,9 +4,13 @@ import { AuthFixtures } from '../fixtures/auth-fixtures';
 import { TodoFixtures, MockTodo } from '../fixtures/todo-fixtures';
 
 test.describe('TODO Ordering', () => {
+  const REAL_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
+
   test.beforeEach(async ({ page }) => {
-    // Setup authenticated state
-    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+    // Navigate first to ensure localStorage is accessible
+    await page.goto('/');
+    // Setup authenticated state with real JWT
+    await AuthFixtures.setAuthToken(page, REAL_TOKEN);
   });
 
   test('User views todos in correct order', async ({ page }) => {
@@ -78,12 +82,32 @@ test.describe('TODO Ordering', () => {
     ];
 
     const newTodo = TodoFixtures.createMockTodo('todo-3', 'Todo 3', null, false, 2);
+    const allTodos = [...existingTodos, newTodo];
 
-    await TodoFixtures.mockGetTodos(page, existingTodos);
-    await TodoFixtures.mockCreateTodo(page, newTodo);
+    // Mock dynamic GET response
+    let currentTodos = existingTodos;
+    await page.route('**/api/todos**', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ todos: currentTodos }),
+        });
+      } else if (route.request().method() === 'POST') {
+        currentTodos = allTodos; // After creation, return all todos
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({ todo: newTodo }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
 
     await todosPage.navigate();
     await todosPage.addTodo('Todo 3');
+    await page.waitForTimeout(1000); // Wait for reload
 
     const orderedTitles = await todosPage.getTodosInOrder();
     expect(orderedTitles).toEqual(['Todo 1', 'Todo 2', 'Todo 3']);
@@ -98,11 +122,32 @@ test.describe('TODO Ordering', () => {
       TodoFixtures.createMockTodo('todo-3', 'Todo 3', null, false, 2),
     ];
 
-    await TodoFixtures.mockGetTodos(page, todos);
-    await TodoFixtures.mockDeleteTodo(page, 'todo-2');
+    const remainingTodos = [todos[0], todos[2]]; // Todo 1 and Todo 3
+
+    // Mock dynamic responses
+    let currentTodos = todos;
+    await page.route('**/api/todos**', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ todos: currentTodos }),
+        });
+      } else if (route.request().method() === 'DELETE') {
+        currentTodos = remainingTodos; // After deletion, return remaining todos
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ message: 'Deleted successfully' }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
 
     await todosPage.navigate();
     await todosPage.clickDeleteButton('Todo 2');
+    await page.waitForTimeout(1000); // Wait for state update
 
     const orderedTitles = await todosPage.getTodosInOrder();
     expect(orderedTitles).toEqual(['Todo 1', 'Todo 3']);

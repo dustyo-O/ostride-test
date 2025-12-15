@@ -4,9 +4,13 @@ import { AuthFixtures } from '../fixtures/auth-fixtures';
 import { TodoFixtures, MockTodo } from '../fixtures/todo-fixtures';
 
 test.describe('TODO Filtering and Search', () => {
+  const REAL_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
+
   test.beforeEach(async ({ page }) => {
-    // Setup authenticated state
-    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+    // Navigate first to ensure localStorage is accessible
+    await page.goto('/');
+    // Setup authenticated state with real JWT
+    await AuthFixtures.setAuthToken(page, REAL_TOKEN);
   });
 
   test('User filters todos by completion status - All', async ({ page }) => {
@@ -113,8 +117,24 @@ test.describe('TODO Filtering and Search', () => {
       TodoFixtures.createMockTodo('todo-2', 'Call dentist'),
     ];
 
-    await TodoFixtures.mockGetTodos(page, todos);
-    await TodoFixtures.mockGetTodosWithFilter(page, todos, undefined, 'buy');
+    // Mock with dynamic filtering based on search param
+    await page.route('**/api/todos**', async (route) => {
+      const url = route.request().url();
+      const searchParam = new URL(url).searchParams.get('search');
+
+      let filteredTodos = [...todos];
+      if (searchParam) {
+        filteredTodos = todos.filter(t =>
+          t.title.toLowerCase().includes(searchParam.toLowerCase())
+        );
+      }
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ todos: filteredTodos }),
+      });
+    });
 
     await todosPage.navigate();
     await todosPage.enterSearchTerm('buy');

@@ -280,32 +280,52 @@ export class TodosPage extends BasePage {
    * Select filter option
    */
   async selectFilter(filter: 'All' | 'Completed' | 'Incomplete'): Promise<void> {
-    // TODO: Implement when filter UI is added
-    await this.page.waitForTimeout(100);
+    // Click the filter select
+    await this.page.getByTestId('filter-select').click();
+
+    // Click the menu item
+    await this.page.getByRole('option', { name: filter }).click();
+
+    // Wait for filter to apply
+    await this.page.waitForTimeout(500);
   }
 
   /**
    * Enter search term
    */
   async enterSearchTerm(term: string): Promise<void> {
-    // TODO: Implement when search UI is added
-    await this.page.waitForTimeout(100);
+    await this.page.getByTestId('search-input').locator('input').fill(term);
+
+    // Wait for search to apply (debounce or immediate)
+    await this.page.waitForTimeout(500);
   }
 
   /**
    * Clear search field
    */
   async clearSearch(): Promise<void> {
-    // TODO: Implement when search UI is added
-    await this.page.waitForTimeout(100);
+    // Click the clear button if visible
+    const clearButton = this.page.getByTestId('clear-search-button');
+    if (await clearButton.isVisible().catch(() => false)) {
+      await clearButton.click();
+    } else {
+      // Or just clear the input
+      await this.page.getByTestId('search-input').locator('input').clear();
+    }
+
+    await this.page.waitForTimeout(500);
   }
 
   /**
    * Check if "No todos found" message is visible
    */
   async hasNoTodosFoundMessage(): Promise<boolean> {
-    // TODO: Implement when filter/search is added
-    return false;
+    try {
+      const emptyState = this.page.getByTestId('empty-state');
+      return await emptyState.isVisible();
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -327,11 +347,36 @@ export class TodosPage extends BasePage {
   }
 
   /**
-   * Drag and drop a todo
+   * Drag and drop a todo to a target position
    */
   async dragTodo(todoTitle: string, targetPosition: number): Promise<void> {
-    // TODO: Implement when drag-and-drop is added
-    await this.page.waitForTimeout(100);
+    const sourceTodo = this.page.locator(`[data-todo-title="${todoTitle}"]`);
+    const allTodos = this.page.locator('[data-testid^="todo-item-"]');
+    const targetTodo = allTodos.nth(targetPosition);
+
+    // Get bounding boxes
+    const sourceBox = await sourceTodo.boundingBox();
+    const targetBox = await targetTodo.boundingBox();
+
+    if (!sourceBox || !targetBox) {
+      throw new Error('Cannot get bounding boxes for drag and drop');
+    }
+
+    // Perform drag and drop
+    await this.page.mouse.move(
+      sourceBox.x + sourceBox.width / 2,
+      sourceBox.y + sourceBox.height / 2
+    );
+    await this.page.mouse.down();
+    await this.page.mouse.move(
+      targetBox.x + targetBox.width / 2,
+      targetBox.y + targetBox.height / 2,
+      { steps: 10 }
+    );
+    await this.page.mouse.up();
+
+    // Wait for reorder to complete
+    await this.page.waitForTimeout(500);
   }
 
   /**
