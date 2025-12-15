@@ -9,6 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
     globals: true,
+    include: ['src/**/*.test.{ts,tsx}'], // Only include unit tests in src/
+    exclude: ['node_modules', 'dist', '.next', 'tests/e2e/**'], // Exclude E2E tests
   },
   resolve: {
     alias: {
