@@ -182,12 +182,8 @@ export class TodosPage extends BasePage {
       return {
         id: '',
         title: titleText || title,
-        description: descriptionText,
+        description: descriptionText ?? undefined,
         completed,
-        order: 0,
-        userId: '',
-        createdAt: new Date(),
-        updatedAt: new Date(),
       };
     } catch {
       return null;

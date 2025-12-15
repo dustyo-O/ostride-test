@@ -2,7 +2,7 @@
  * Authentication service - business logic layer
  */
 
-import { UserRepository } from '@/entities/user/api/user-repository';
+import { UserRepository } from '@/shared/config/repository';
 import { UserPublic } from '@/entities/user/model/types';
 import { PasswordUtils } from '../lib/password';
 import { AuthUtils } from '../lib/auth';

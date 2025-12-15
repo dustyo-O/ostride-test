@@ -1,6 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, beforeAll } from 'vitest';
 import { AuthService, AuthError } from './auth-service';
 import { UserRepository } from '@/entities/user/api/user-repository';
+
+// Force in-memory for tests
+process.env.USE_PRISMA = 'false';
 
 describe('AuthService', () => {
   beforeEach(async () => {

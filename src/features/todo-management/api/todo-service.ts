@@ -2,7 +2,7 @@
  * Todo service - business logic layer
  */
 
-import { TodoRepository } from '@/entities/todo/api/todo-repository';
+import { TodoRepository } from '@/shared/config/repository';
 import { Todo, CreateTodoData, UpdateTodoData } from '@/entities/todo/model/types';
 import { ValidationUtils } from '@/shared/lib/validation';
 

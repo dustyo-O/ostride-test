@@ -2,6 +2,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { TodoService, TodoError } from './todo-service';
 import { TodoRepository } from '@/entities/todo/api/todo-repository';
 
+// Force in-memory for tests
+process.env.USE_PRISMA = 'false';
+
 describe('TodoService', () => {
   const TEST_USER_ID = 'test-user-123';
   const OTHER_USER_ID = 'other-user-456';
