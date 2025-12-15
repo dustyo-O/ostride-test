@@ -1,6 +1,13 @@
 import { Page } from '@playwright/test';
 
 /**
+ * Real JWT token for testing
+ * Payload: { userId: 'user-123', email: 'test@example.com', iat: 1600000000, exp: 9999999999 }
+ * This token won't expire and can be decoded by the app
+ */
+const REAL_TEST_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
+
+/**
  * Mock authentication endpoints
  */
 export class AuthFixtures {
@@ -17,7 +24,7 @@ export class AuthFixtures {
             id: 'user-123',
             email: email,
           },
-          token: 'mock-jwt-token-123',
+          token: REAL_TEST_TOKEN,
         }),
       });
     });
@@ -66,7 +73,7 @@ export class AuthFixtures {
             id: 'user-123',
             email: email,
           },
-          token: 'mock-jwt-token-123',
+          token: REAL_TEST_TOKEN,
         }),
       });
     });

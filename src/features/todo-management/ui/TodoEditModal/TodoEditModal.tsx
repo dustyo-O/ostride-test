@@ -1,20 +1,22 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { block } from '@/shared/lib/bem';
-import { Modal } from '@/shared/ui/Modal/Modal';
-import { Input } from '@/shared/ui/Input/Input';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Box,
+} from '@mui/material';
 import { Button } from '@/shared/ui/Button/Button';
 import { Todo } from '@/entities/todo/model/types';
-import './TodoEditModal.module.css';
-
-const b = block('todo-edit-modal');
 
 export type TodoEditModalProps = {
   todo: Todo | null;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (id: string, data: Partial<Todo>) => void;
+  onSave: (id: string, data: Partial<Todo>) => Promise<void>;
 };
 
 export const TodoEditModal = ({ todo, isOpen, onClose, onSave }: TodoEditModalProps) => {
@@ -30,44 +32,63 @@ export const TodoEditModal = ({ todo, isOpen, onClose, onSave }: TodoEditModalPr
   }, [todo]);
 
   const handleSave = async () => {
-    // TODO: Implement save logic
+    if (!todo) return;
+
+    setLoading(true);
+    try {
+      await onSave(todo.id, { title, description });
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!todo) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Todo">
-      <div className={b('form')}>
-        <div className={b('field')}>
-          <Input
-            type="text"
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+      data-testid="edit-modal"
+    >
+      <DialogTitle>Edit Todo</DialogTitle>
+      <DialogContent>
+        <Box sx={{ pt: 1 }}>
+          <TextField
             label="Title"
             value={title}
-            onChange={setTitle}
+            onChange={(e) => setTitle(e.target.value)}
             required
+            fullWidth
+            margin="normal"
+            disabled={loading}
+            data-testid="edit-title-input"
           />
-        </div>
 
-        <div className={b('field')}>
-          <textarea
-            className={b('textarea')}
+          <TextField
+            label="Description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Description (optional)"
+            multiline
             rows={3}
+            fullWidth
+            margin="normal"
+            disabled={loading}
+            data-testid="edit-description-input"
           />
-        </div>
-
-        <div className={b('actions')}>
-          <Button onClick={handleSave} disabled={loading}>
-            Save
-          </Button>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-        </div>
-      </div>
-    </Modal>
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        <Button variant="secondary" onClick={onClose} disabled={loading}>
+          Cancel
+        </Button>
+        <Button onClick={handleSave} disabled={loading} data-testid="save-button">
+          Save
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 

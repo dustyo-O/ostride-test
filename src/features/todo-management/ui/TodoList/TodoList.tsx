@@ -1,10 +1,8 @@
 'use client';
 
-import { block } from '@/shared/lib/bem';
+import { Box, Typography, List } from '@mui/material';
 import { Todo } from '@/entities/todo/model/types';
-import './TodoList.module.css';
-
-const b = block('todo-list');
+import { TodoItem } from '../TodoItem/TodoItem';
 
 export type TodoListProps = {
   todos: Todo[];
@@ -14,25 +12,35 @@ export type TodoListProps = {
 };
 
 export const TodoList = ({ todos, onEdit, onDelete, onToggleComplete }: TodoListProps) => {
-  // TODO: Implement todo list component with BEM classes
-
   if (todos.length === 0) {
     return (
-      <div className={b()}>
-        <p className={b('empty')}>No todos yet. Create your first one!</p>
-      </div>
+      <Box
+        sx={{
+          textAlign: 'center',
+          py: 8,
+          color: 'text.secondary',
+        }}
+        data-testid="empty-state"
+      >
+        <Typography variant="h6">No todos yet. Create your first one!</Typography>
+      </Box>
     );
   }
 
   return (
-    <div className={b()}>
-      <div className={b('header')}>
-        <h2>Your Todos</h2>
-      </div>
-      <ul className={b('items')}>
-        {/* TODO: Render TodoItem components */}
-      </ul>
-    </div>
+    <Box sx={{ mt: 3 }}>
+      <List sx={{ width: '100%' }}>
+        {todos.map((todo) => (
+          <TodoItem
+            key={todo.id}
+            todo={todo}
+            onEdit={() => onEdit(todo)}
+            onDelete={() => onDelete(todo.id)}
+            onToggleComplete={(completed) => onToggleComplete(todo.id, completed)}
+          />
+        ))}
+      </List>
+    </Box>
   );
 };
 

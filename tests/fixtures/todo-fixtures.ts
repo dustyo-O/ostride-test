@@ -20,7 +20,8 @@ export class TodoFixtures {
    */
   static async mockGetTodos(page: Page, todos: MockTodo[]): Promise<void> {
     await page.route('**/api/todos', async (route) => {
-      if (route.request().method() === 'GET') {
+      const request = route.request();
+      if (request.method() === 'GET') {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',

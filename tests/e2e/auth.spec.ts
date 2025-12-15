@@ -145,11 +145,22 @@ test.describe('User Authentication', () => {
     const todosPage = new TodosPage(page);
     const loginPage = new LoginPage(page);
 
-    // Setup authenticated state
-    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+    // Setup authenticated state with real JWT
+    const realToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
+    await AuthFixtures.setAuthToken(page, realToken);
     await AuthFixtures.mockSuccessfulLogout(page);
 
+    // Mock GET /api/todos for the todos page
+    await page.route('**/api/todos', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ todos: [] }),
+      });
+    });
+
     await todosPage.navigate();
+    await page.waitForLoadState('networkidle');
     await todosPage.clickLogoutButton();
 
     expect(await loginPage.isOnLoginPage()).toBe(true);
@@ -159,8 +170,18 @@ test.describe('User Authentication', () => {
   test('User refreshes page while authenticated', async ({ page }) => {
     const todosPage = new TodosPage(page);
 
-    // Setup authenticated state
-    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+    // Setup authenticated state with real JWT
+    const realToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
+    await AuthFixtures.setAuthToken(page, realToken);
+
+    // Mock GET /api/todos for the todos page
+    await page.route('**/api/todos', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ todos: [] }),
+      });
+    });
 
     await todosPage.navigate();
     await todosPage.refresh();
@@ -170,11 +191,23 @@ test.describe('User Authentication', () => {
   });
 
   test('User opens application in new tab while authenticated', async ({ browser }) => {
+    const realToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
+
     // Create first context and login
     const context1 = await browser.newContext();
     const page1 = await context1.newPage();
     await page1.goto('/');
-    await AuthFixtures.setAuthToken(page1, 'mock-jwt-token-123');
+    await AuthFixtures.setAuthToken(page1, realToken);
+
+    // Mock todos for page1
+    await page1.route('**/api/todos', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ todos: [] }),
+      });
+    });
+
     const todosPage1 = new TodosPage(page1);
     await todosPage1.navigate();
 
@@ -182,7 +215,17 @@ test.describe('User Authentication', () => {
     const context2 = await browser.newContext();
     const page2 = await context2.newPage();
     await page2.goto('/');
-    await AuthFixtures.setAuthToken(page2, 'mock-jwt-token-123');
+    await AuthFixtures.setAuthToken(page2, realToken);
+
+    // Mock todos for page2
+    await page2.route('**/api/todos', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ todos: [] }),
+      });
+    });
+
     const todosPage2 = new TodosPage(page2);
     await todosPage2.navigate();
 
@@ -197,9 +240,10 @@ test.describe('User Authentication', () => {
     const loginPage = new LoginPage(page);
     const todosPage = new TodosPage(page);
 
-    // Set auth token to simulate logged in user
+    // Set auth token to simulate logged in user (real JWT)
+    const realToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
     await page.goto('/');
-    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+    await AuthFixtures.setAuthToken(page, realToken);
 
     // Try to access login page
     await loginPage.navigate();
@@ -213,9 +257,10 @@ test.describe('User Authentication', () => {
     const registerPage = new RegisterPage(page);
     const todosPage = new TodosPage(page);
 
-    // Set auth token to simulate logged in user
+    // Set auth token to simulate logged in user (real JWT)
+    const realToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ1c2VyLTEyMyIsImVtYWlsIjoidGVzdEBleGFtcGxlLmNvbSIsImlhdCI6MTYwMDAwMDAwMCwiZXhwIjo5OTk5OTk5OTk5fQ.T8yCHlxYwjTSlYKS3xRE7tQCHN_TmuLhcCaG5_RVSRc';
     await page.goto('/');
-    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+    await AuthFixtures.setAuthToken(page, realToken);
 
     // Try to access register page
     await registerPage.navigate();

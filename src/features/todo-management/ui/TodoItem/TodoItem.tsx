@@ -1,11 +1,17 @@
 'use client';
 
-import { block } from '@/shared/lib/bem';
+import {
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Checkbox,
+  IconButton,
+  Box,
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { Todo } from '@/entities/todo/model/types';
-import { Button } from '@/shared/ui/Button/Button';
-import './TodoItem.module.css';
-
-const b = block('todo-item');
 
 export type TodoItemProps = {
   todo: Todo;
@@ -15,33 +21,61 @@ export type TodoItemProps = {
 };
 
 export const TodoItem = ({ todo, onEdit, onDelete, onToggleComplete }: TodoItemProps) => {
-  // TODO: Implement todo item component with BEM classes
-
   return (
-    <li className={b({ completed: todo.completed })}>
-      <input
-        type="checkbox"
-        className={b('checkbox')}
-        checked={todo.completed}
-        onChange={(e) => onToggleComplete(e.target.checked)}
-      />
-
-      <div className={b('content')}>
-        <h3 className={b('title')}>{todo.title}</h3>
-        {todo.description && (
-          <p className={b('description')}>{todo.description}</p>
-        )}
-      </div>
-
-      <div className={b('actions')}>
-        <Button size="small" onClick={onEdit} className={b('button')}>
-          Edit
-        </Button>
-        <Button size="small" variant="danger" onClick={onDelete} className={b('button')}>
-          Delete
-        </Button>
-      </div>
-    </li>
+    <ListItem
+      data-testid={`todo-item-${todo.id}`}
+      data-todo-title={todo.title}
+      secondaryAction={
+        <Box>
+          <IconButton
+            edge="end"
+            aria-label="edit"
+            onClick={onEdit}
+            data-testid={`edit-button-${todo.id}`}
+            sx={{ mr: 1 }}
+          >
+            <EditIcon />
+          </IconButton>
+          <IconButton
+            edge="end"
+            aria-label="delete"
+            onClick={onDelete}
+            data-testid={`delete-button-${todo.id}`}
+          >
+            <DeleteIcon />
+          </IconButton>
+        </Box>
+      }
+      disablePadding
+    >
+      <ListItemButton
+        role={undefined}
+        onClick={() => onToggleComplete(!todo.completed)}
+        dense
+      >
+        <ListItemIcon>
+          <Checkbox
+            edge="start"
+            checked={todo.completed}
+            tabIndex={-1}
+            disableRipple
+            data-testid={`checkbox-${todo.id}`}
+            inputProps={{ 'aria-labelledby': `todo-title-${todo.id}` }}
+          />
+        </ListItemIcon>
+        <ListItemText
+          id={`todo-title-${todo.id}`}
+          primary={todo.title}
+          secondary={todo.description}
+          primaryTypographyProps={{
+            style: {
+              textDecoration: todo.completed ? 'line-through' : 'none',
+              color: todo.completed ? 'text.secondary' : 'text.primary',
+            },
+          }}
+        />
+      </ListItemButton>
+    </ListItem>
   );
 };
 

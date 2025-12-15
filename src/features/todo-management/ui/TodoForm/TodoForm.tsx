@@ -5,7 +5,7 @@ import { Box, TextField, Fab } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 
 export type TodoFormProps = {
-  onSubmit: (data: { title: string; description: string }) => void;
+  onSubmit: (data: { title: string; description: string }) => Promise<void>;
 };
 
 export const TodoForm = ({ onSubmit }: TodoFormProps) => {
@@ -16,13 +16,19 @@ export const TodoForm = ({ onSubmit }: TodoFormProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement form submission
+
+    if (!title.trim()) {
+      return;
+    }
+
     setLoading(true);
     try {
-      onSubmit({ title, description });
+      await onSubmit({ title, description });
       setTitle('');
       setDescription('');
       setShowForm(false);
+    } catch (error) {
+      // Error will be handled by parent component
     } finally {
       setLoading(false);
     }

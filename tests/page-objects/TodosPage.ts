@@ -63,169 +63,248 @@ export class TodosPage extends BasePage {
    * Check if empty state message is visible
    */
   async hasEmptyStateMessage(): Promise<boolean> {
-    // TODO: Implement empty state check
-    return false;
+    try {
+      const emptyState = this.page.getByTestId('empty-state');
+      return await emptyState.isVisible();
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Check if add todo form is visible
    */
   async hasAddTodoForm(): Promise<boolean> {
-    // TODO: Implement form visibility check
-    return false;
+    try {
+      // Check if FAB or form is visible
+      const fab = this.page.getByTestId('add-todo-fab');
+      const form = this.page.getByTestId('todo-form');
+      return (await fab.isVisible()) || (await form.isVisible());
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Enter todo title in the add form
    */
   async enterTodoTitle(title: string): Promise<void> {
-    // TODO: Implement title input
+    // First click FAB if form not visible
+    const form = this.page.getByTestId('todo-form');
+    if (!(await form.isVisible().catch(() => false))) {
+      await this.page.getByTestId('add-todo-fab').click();
+      await form.waitFor({ state: 'visible' });
+    }
+
+    await this.page.getByLabel('Title *').fill(title);
   }
 
   /**
    * Enter todo description in the add form
    */
   async enterTodoDescription(description: string): Promise<void> {
-    // TODO: Implement description input
+    await this.page.getByLabel('Description').fill(description);
   }
 
   /**
    * Click add todo button
    */
   async clickAddTodoButton(): Promise<void> {
-    // TODO: Implement add button click
+    await this.page.getByTestId('submit-todo-button').click();
   }
 
   /**
    * Add a new todo (complete flow)
    */
   async addTodo(title: string, description?: string): Promise<void> {
-    // TODO: Implement full add todo flow
+    await this.enterTodoTitle(title);
+    if (description) {
+      await this.enterTodoDescription(description);
+    }
+    await this.clickAddTodoButton();
+
+    // Wait for form to close
+    await this.page.waitForTimeout(500);
   }
 
   /**
    * Get count of todos in the list
    */
   async getTodoCount(): Promise<number> {
-    // TODO: Implement todo count
-    return 0;
+    const todoItems = this.page.locator('[data-testid^="todo-item-"]');
+    return await todoItems.count();
   }
 
   /**
    * Check if a todo with given title exists
    */
   async hasTodo(title: string): Promise<boolean> {
-    // TODO: Implement todo existence check
-    return false;
+    try {
+      const todoItem = this.page.locator(`[data-todo-title="${title}"]`);
+      return await todoItem.isVisible();
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Get todo by title
    */
   async getTodoByTitle(title: string): Promise<Todo | null> {
-    // TODO: Implement todo retrieval
-    return null;
+    try {
+      const todoItem = this.page.locator(`[data-todo-title="${title}"]`);
+      if (!(await todoItem.isVisible())) {
+        return null;
+      }
+
+      const titleText = await todoItem.locator('[id^="todo-title-"]').textContent();
+      const descriptionElement = todoItem.locator('.MuiListItemText-secondary');
+      const descriptionText = await descriptionElement.textContent().catch(() => null);
+      const checkbox = todoItem.locator('input[type="checkbox"]');
+      const completed = await checkbox.isChecked();
+
+      return {
+        id: '', // We don't extract ID from UI in tests
+        title: titleText || title,
+        description: descriptionText ?? undefined,
+        completed,
+      };
+    } catch {
+      return null;
+    }
   }
 
   /**
    * Check if todo is marked as completed
    */
   async isTodoCompleted(title: string): Promise<boolean> {
-    // TODO: Implement completion check
-    return false;
+    try {
+      const todoItem = this.page.locator(`[data-todo-title="${title}"]`);
+      const checkbox = todoItem.locator('input[type="checkbox"]');
+      return await checkbox.isChecked();
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Click checkbox for a specific todo
    */
   async clickTodoCheckbox(title: string): Promise<void> {
-    // TODO: Implement checkbox click
+    const todoItem = this.page.locator(`[data-todo-title="${title}"]`);
+    const checkbox = todoItem.locator('input[type="checkbox"]');
+    await checkbox.click();
   }
 
   /**
    * Click edit button for a specific todo
    */
   async clickEditButton(title: string): Promise<void> {
-    // TODO: Implement edit button click
+    const todoItem = this.page.locator(`[data-todo-title="${title}"]`);
+    const todoId = await todoItem.getAttribute('data-testid');
+    const id = todoId?.replace('todo-item-', '');
+    if (id) {
+      await this.page.getByTestId(`edit-button-${id}`).click();
+    }
   }
 
   /**
    * Click delete button for a specific todo
    */
   async clickDeleteButton(title: string): Promise<void> {
-    // TODO: Implement delete button click
+    const todoItem = this.page.locator(`[data-todo-title="${title}"]`);
+    const todoId = await todoItem.getAttribute('data-testid');
+    const id = todoId?.replace('todo-item-', '');
+    if (id) {
+      await this.page.getByTestId(`delete-button-${id}`).click();
+    }
   }
 
   /**
    * Check if edit modal is open
    */
   async isEditModalOpen(): Promise<boolean> {
-    // TODO: Implement modal visibility check
-    return false;
+    try {
+      const modal = this.page.getByTestId('edit-modal');
+      return await modal.isVisible();
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Change todo title in edit modal
    */
   async changeTodoTitle(newTitle: string): Promise<void> {
-    // TODO: Implement title change in modal
+    await this.page.getByLabel('Title *').fill(newTitle);
   }
 
   /**
    * Change todo description in edit modal
    */
   async changeTodoDescription(newDescription: string): Promise<void> {
-    // TODO: Implement description change in modal
+    await this.page.getByLabel('Description').fill(newDescription);
   }
 
   /**
    * Click save button in edit modal
    */
   async clickSaveButton(): Promise<void> {
-    // TODO: Implement save button click
+    await this.page.getByTestId('save-button').click();
   }
 
   /**
    * Click cancel button in edit modal
    */
   async clickCancelButton(): Promise<void> {
-    // TODO: Implement cancel button click
+    await this.page.getByRole('button', { name: 'Cancel' }).click();
   }
 
   /**
    * Check if validation error is displayed
    */
   async hasValidationError(message: string): Promise<boolean> {
-    // TODO: Implement validation error check
-    return false;
+    try {
+      const alert = this.page.getByRole('alert');
+      if (!(await alert.isVisible())) {
+        return false;
+      }
+      const text = await alert.textContent();
+      return text?.includes(message) || false;
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Select filter option
    */
   async selectFilter(filter: 'All' | 'Completed' | 'Incomplete'): Promise<void> {
-    // TODO: Implement filter selection
+    // TODO: Implement when filter UI is added
+    await this.page.waitForTimeout(100);
   }
 
   /**
    * Enter search term
    */
   async enterSearchTerm(term: string): Promise<void> {
-    // TODO: Implement search input
+    // TODO: Implement when search UI is added
+    await this.page.waitForTimeout(100);
   }
 
   /**
    * Clear search field
    */
   async clearSearch(): Promise<void> {
-    // TODO: Implement search clear
+    // TODO: Implement when search UI is added
+    await this.page.waitForTimeout(100);
   }
 
   /**
    * Check if "No todos found" message is visible
    */
   async hasNoTodosFoundMessage(): Promise<boolean> {
-    // TODO: Implement no results message check
+    // TODO: Implement when filter/search is added
     return false;
   }
 
@@ -233,23 +312,42 @@ export class TodosPage extends BasePage {
    * Get todos in their display order
    */
   async getTodosInOrder(): Promise<string[]> {
-    // TODO: Implement ordered todos retrieval
-    return [];
+    const todoItems = this.page.locator('[data-testid^="todo-item-"]');
+    const count = await todoItems.count();
+    const titles: string[] = [];
+
+    for (let i = 0; i < count; i++) {
+      const title = await todoItems.nth(i).getAttribute('data-todo-title');
+      if (title) {
+        titles.push(title);
+      }
+    }
+
+    return titles;
   }
 
   /**
    * Drag and drop a todo
    */
   async dragTodo(todoTitle: string, targetPosition: number): Promise<void> {
-    // TODO: Implement drag and drop
+    // TODO: Implement when drag-and-drop is added
+    await this.page.waitForTimeout(100);
   }
 
   /**
    * Check if error message is displayed
    */
   async hasErrorMessage(message: string): Promise<boolean> {
-    // TODO: Implement error message check
-    return false;
+    try {
+      const alert = this.page.getByRole('alert');
+      if (!(await alert.isVisible())) {
+        return false;
+      }
+      const text = await alert.textContent();
+      return text?.includes(message) || false;
+    } catch {
+      return false;
+    }
   }
 }
 
