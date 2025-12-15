@@ -57,6 +57,7 @@ export const LoginForm = () => {
     <Box
       component="form"
       onSubmit={handleSubmit}
+      noValidate
       sx={{
         maxWidth: 400,
         margin: '0 auto',

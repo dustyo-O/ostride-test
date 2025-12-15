@@ -70,6 +70,7 @@ export const RegisterForm = () => {
     <Box
       component="form"
       onSubmit={handleSubmit}
+      noValidate
       sx={{
         maxWidth: 400,
         margin: '0 auto',
