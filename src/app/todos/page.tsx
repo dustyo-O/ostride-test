@@ -97,7 +97,8 @@ export default function TodosPage() {
     if (userEmail) {
       loadTodos();
     }
-  }, [filter, searchTerm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, searchTerm, userEmail]);
 
   const handleAddTodo = async (data: { title: string; description: string }) => {
     try {
