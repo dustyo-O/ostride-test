@@ -165,23 +165,38 @@ export default function TodosPage() {
   };
 
   const handleReorder = async (reorderedTodos: Todo[]) => {
+    console.log('handleReorder called with', reorderedTodos.length, 'todos');
+
+    // Store original orders before updating state
+    const originalOrders = new Map(todos.map(t => [t.id, t.order]));
+
     // Update local state immediately for smooth UX
     setTodos(reorderedTodos);
 
     // Update each todo's order in the backend
     try {
-      // Update only the todos whose order changed
-      const updatePromises = reorderedTodos.map(async (todo, index) => {
-        if (todo.order !== index) {
-          await FetchUtils.fetchWithAuth(`/api/todos/${todo.id}`, {
+      // Always update all todos to ensure consistency
+      const updatePromises = reorderedTodos.map(async (todo, newOrder) => {
+        const originalOrder = originalOrders.get(todo.id);
+        console.log(`Todo ${todo.title}: original order=${originalOrder}, new order=${newOrder}, todo.order=${todo.order}`);
+
+        // Update if order changed from original position
+        if (originalOrder !== newOrder) {
+          console.log(`→ Updating ${todo.title} order to ${newOrder}`);
+          return FetchUtils.fetchWithAuth(`/api/todos/${todo.id}`, {
             method: 'PUT',
-            body: { order: index },
+            body: { order: newOrder },
           });
         }
+        return null;
       });
 
-      await Promise.all(updatePromises);
+      const filtered = updatePromises.filter(p => p !== null);
+      console.log(`Making ${filtered.length} update requests`);
+      await Promise.all(filtered);
+      console.log('All order updates complete');
     } catch (err) {
+      console.error('Failed to update order:', err);
       setError('Failed to update todo order');
       // Reload todos to get correct state
       await loadTodos();
