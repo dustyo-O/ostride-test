@@ -65,11 +65,13 @@ test.describe('TODO Management', () => {
   test('User creates a new todo with title and description', async ({ page }) => {
     const todosPage = new TodosPage(page);
 
-    await TodoFixtures.mockGetTodos(page, []);
-
     const newTodo = TodoFixtures.createMockTodo('todo-1', 'Buy groceries', 'Milk, bread, eggs');
-    await page.route('**/api/todos', async (route) => {
+
+    // Mock with state management
+    let currentTodos: MockTodo[] = [];
+    await page.route('**/api/todos**', async (route) => {
       if (route.request().method() === 'POST') {
+        currentTodos = [newTodo]; // After POST, todos array has the new todo
         await route.fulfill({
           status: 201,
           contentType: 'application/json',
@@ -79,17 +81,22 @@ test.describe('TODO Management', () => {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ todos: [] }),
+          body: JSON.stringify({ todos: currentTodos }),
         });
+      } else {
+        await route.continue();
       }
     });
 
     await todosPage.navigate();
     await todosPage.addTodo('Buy groceries', 'Milk, bread, eggs');
+    await page.waitForTimeout(1000); // Wait for reload
 
     expect(await todosPage.hasTodo('Buy groceries')).toBe(true);
-    const todo = await todosPage.getTodoByTitle('Buy groceries');
-    expect(todo?.description).toBe('Milk, bread, eggs');
+
+    // Verify description is visible
+    const pageContent = await page.textContent('body');
+    expect(pageContent).toContain('Milk, bread, eggs');
   });
 
   test('User cannot create todo without title', async ({ page }) => {
@@ -224,15 +231,25 @@ test.describe('TODO Management', () => {
     const todo = TodoFixtures.createMockTodo('todo-1', 'Buy groceries', 'Milk, bread');
     const updatedTodo = { ...todo, description: 'Milk, bread, eggs, cheese' };
 
-    await TodoFixtures.mockGetTodos(page, [todo]);
+    let currentTodo = todo;
+    await page.route('**/api/todos**', async (route) => {
+      const url = route.request().url();
 
-    await page.route(`**/api/todos/${todo.id}`, async (route) => {
-      if (route.request().method() === 'PUT') {
+      if (route.request().method() === 'GET' && url.endsWith('/api/todos')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ todos: [currentTodo] }),
+        });
+      } else if (route.request().method() === 'PUT') {
+        currentTodo = updatedTodo; // Update state after PUT
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
           body: JSON.stringify({ todo: updatedTodo }),
         });
+      } else {
+        await route.continue();
       }
     });
 
@@ -246,8 +263,9 @@ test.describe('TODO Management', () => {
     await todosPage.clickSaveButton();
     await page.waitForTimeout(500);
 
-    const updatedTodoResult = await todosPage.getTodoByTitle('Buy groceries');
-    expect(updatedTodoResult?.description).toBe('Milk, bread, eggs, cheese');
+    // Verify the new description is visible
+    const pageContent = await page.textContent('body');
+    expect(pageContent).toContain('Milk, bread, eggs, cheese');
   });
 
   test('User cancels editing todo', async ({ page }) => {

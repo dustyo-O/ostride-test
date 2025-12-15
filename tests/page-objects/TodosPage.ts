@@ -157,17 +157,37 @@ export class TodosPage extends BasePage {
         return null;
       }
 
-      const titleText = await todoItem.locator('[id^="todo-title-"]').textContent();
-      const descriptionElement = todoItem.locator('.MuiListItemText-secondary');
-      const descriptionText = await descriptionElement.textContent().catch(() => null);
+      // Get the ListItemText element
+      const listItemText = todoItem.locator('.MuiListItemText-root');
+
+      // Get all text content
+      const allText = await listItemText.textContent();
+
+      // The primary text is the title
+      const primarySpan = listItemText.locator('.MuiListItemText-primary').first();
+      const titleText = await primarySpan.textContent();
+
+      // Description is in the secondary section (might be a <span> with variant="body2")
+      let descriptionText: string | null = null;
+      try {
+        const secondaryElement = listItemText.locator('.MuiListItemText-secondary, [class*="MuiTypography-body2"]').first();
+        descriptionText = await secondaryElement.textContent({ timeout: 500 });
+      } catch {
+        descriptionText = null;
+      }
+
       const checkbox = todoItem.locator('input[type="checkbox"]');
       const completed = await checkbox.isChecked();
 
       return {
-        id: '', // We don't extract ID from UI in tests
+        id: '',
         title: titleText || title,
-        description: descriptionText ?? undefined,
+        description: descriptionText,
         completed,
+        order: 0,
+        userId: '',
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
     } catch {
       return null;
@@ -350,33 +370,24 @@ export class TodosPage extends BasePage {
    * Drag and drop a todo to a target position
    */
   async dragTodo(todoTitle: string, targetPosition: number): Promise<void> {
+    // Find the drag handle icon for the source todo
     const sourceTodo = this.page.locator(`[data-todo-title="${todoTitle}"]`);
+    const dragHandle = sourceTodo.locator('[data-testid*="DragIndicator"], svg[data-testid*="DragIndicator"]').first();
+
+    // Get all todos and find target
     const allTodos = this.page.locator('[data-testid^="todo-item-"]');
     const targetTodo = allTodos.nth(targetPosition);
 
-    // Get bounding boxes
-    const sourceBox = await sourceTodo.boundingBox();
-    const targetBox = await targetTodo.boundingBox();
-
-    if (!sourceBox || !targetBox) {
-      throw new Error('Cannot get bounding boxes for drag and drop');
+    // Try using the drag handle if it exists
+    if (await dragHandle.isVisible().catch(() => false)) {
+      await dragHandle.dragTo(targetTodo, { force: true });
+    } else {
+      // Fallback: drag the whole item
+      await sourceTodo.dragTo(targetTodo, { force: true });
     }
 
-    // Perform drag and drop
-    await this.page.mouse.move(
-      sourceBox.x + sourceBox.width / 2,
-      sourceBox.y + sourceBox.height / 2
-    );
-    await this.page.mouse.down();
-    await this.page.mouse.move(
-      targetBox.x + targetBox.width / 2,
-      targetBox.y + targetBox.height / 2,
-      { steps: 10 }
-    );
-    await this.page.mouse.up();
-
-    // Wait for reorder to complete
-    await this.page.waitForTimeout(500);
+    // Wait for reorder to complete and API calls
+    await this.page.waitForTimeout(1500);
   }
 
   /**
