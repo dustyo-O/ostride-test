@@ -56,8 +56,7 @@ export class TodosPage extends BasePage {
    * Click logout button
    */
   async clickLogoutButton(): Promise<void> {
-    // TODO: Implement when logout button exists
-    await this.page.click('[data-testid="logout-button"]').catch(() => {});
+    await this.page.getByTestId('logout-button').click();
   }
 
   /**

@@ -18,7 +18,7 @@ export default function TodosPage() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [userEmail, setUserEmail] = useState('');
+  const [userEmail, setUserEmail] = useState<string | null>(null);
 
   useEffect(() => {
     // Check authentication
@@ -28,8 +28,14 @@ export default function TodosPage() {
       return;
     }
 
-    // TODO: Decode token to get user email
-    setUserEmail('user@example.com');
+    // Decode JWT token to get user email
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      setUserEmail(payload.email || 'user@example.com');
+    } catch (error) {
+      // If token is invalid, set default
+      setUserEmail('user@example.com');
+    }
 
     // TODO: Load todos from API
   }, [router]);
@@ -61,8 +67,13 @@ export default function TodosPage() {
     router.push('/');
   };
 
+  // Don't render until we've checked authentication
+  if (!userEmail) {
+    return null;
+  }
+
   return (
-    <Layout user={userEmail ? { email: userEmail } : null} onLogout={handleLogout}>
+    <Layout user={{ email: userEmail }} onLogout={handleLogout}>
       <Box sx={{ maxWidth: 800, mx: 'auto' }}>
         <Typography variant="h4" component="h1" gutterBottom>
           My Todos

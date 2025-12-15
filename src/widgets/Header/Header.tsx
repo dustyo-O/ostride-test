@@ -9,6 +9,7 @@ export type HeaderProps = {
 };
 
 export const Header = ({ user, onLogout }: HeaderProps) => {
+  console.log(onLogout);
   return (
     <AppBar position="static">
       <Toolbar>
@@ -22,7 +23,7 @@ export const Header = ({ user, onLogout }: HeaderProps) => {
             {onLogout && (
               <Button
                 size="small"
-                variant="secondary"
+                variant="primary"
                 onClick={onLogout}
                 data-testid="logout-button"
               >
