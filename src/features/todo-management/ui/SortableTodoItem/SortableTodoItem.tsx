@@ -105,6 +105,8 @@ export const SortableTodoItem = ({ todo, onEdit, onDelete, onToggleComplete }: T
               sx={{
                 textDecoration: todo.completed ? 'line-through' : 'none',
                 color: todo.completed ? 'text.secondary' : 'text.primary',
+                display: 'block',
+                mb: todo.description ? 0.5 : 0,
               }}
             >
               {todo.title}
@@ -118,6 +120,7 @@ export const SortableTodoItem = ({ todo, onEdit, onDelete, onToggleComplete }: T
                 sx={{
                   color: 'text.secondary',
                   textDecoration: todo.completed ? 'line-through' : 'none',
+                  display: 'block',
                 }}
               >
                 {todo.description}

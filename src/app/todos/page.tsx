@@ -12,6 +12,7 @@ import {
   FormControl,
   InputLabel,
   IconButton,
+  Skeleton,
 } from '@mui/material';
 import { Layout } from '@/widgets/Layout/Layout';
 import { TodoList } from '@/features/todo-management/ui/TodoList/TodoList';
@@ -33,6 +34,7 @@ export default function TodosPage() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<'all' | 'completed' | 'incomplete'>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
 
   // Load todos from API
   const loadTodos = async () => {
@@ -46,8 +48,8 @@ export default function TodosPage() {
       } else if (filter === 'incomplete') {
         params.set('completed', 'false');
       }
-      if (searchTerm.trim()) {
-        params.set('search', searchTerm.trim());
+      if (debouncedSearch.trim()) {
+        params.set('search', debouncedSearch.trim());
       }
 
       const queryString = params.toString();
@@ -87,18 +89,25 @@ export default function TodosPage() {
       router.push('/');
       return;
     }
-
-    // Load todos
-    loadTodos();
+    // Note: Don't load todos here, let the second useEffect handle it
   }, [router]);
 
-  // Reload todos when filter or search changes
+  // Debounce search term
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Load todos when user is authenticated OR when filter/search changes
   useEffect(() => {
     if (userEmail) {
       loadTodos();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, searchTerm, userEmail]);
+  }, [filter, debouncedSearch, userEmail]);
 
   const handleAddTodo = async (data: { title: string; description: string }) => {
     try {
@@ -266,13 +275,27 @@ export default function TodosPage() {
         </Box>
 
         <TodoForm onSubmit={handleAddTodo} />
-        <TodoList
-          todos={todos}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onToggleComplete={handleToggleComplete}
-          onReorder={handleReorder}
-        />
+
+        {loading ? (
+          <Box sx={{ mt: 3 }}>
+            {[1, 2, 3].map((n) => (
+              <Skeleton
+                key={n}
+                variant="rectangular"
+                height={60}
+                sx={{ mb: 1, borderRadius: 1 }}
+              />
+            ))}
+          </Box>
+        ) : (
+          <TodoList
+            todos={todos}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onToggleComplete={handleToggleComplete}
+            onReorder={handleReorder}
+          />
+        )}
         <TodoEditModal
           todo={editingTodo}
           isOpen={isModalOpen}
