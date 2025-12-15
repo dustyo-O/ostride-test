@@ -1,9 +1,6 @@
 'use client';
 
-import { block } from '@/shared/lib/bem';
-import './Button.module.css';
-
-const b = block('button');
+import MuiButton from '@mui/material/Button';
 
 export type ButtonProps = {
   variant?: 'primary' | 'secondary' | 'danger';
@@ -13,6 +10,7 @@ export type ButtonProps = {
   type?: 'button' | 'submit' | 'reset';
   children: React.ReactNode;
   className?: string;
+  'data-testid'?: string;
 };
 
 export const Button = ({
@@ -23,20 +21,29 @@ export const Button = ({
   type = 'button',
   children,
   className = '',
+  'data-testid': testId,
 }: ButtonProps) => {
-  // TODO: Implement button component with BEM classes
-  const bemClasses = b({ variant, size, disabled });
-  const fullClassName = className ? `${bemClasses} ${className}` : bemClasses;
+  // Map our variants to MUI variants
+  const muiVariant = variant === 'primary' ? 'contained' :
+                     variant === 'secondary' ? 'outlined' :
+                     'contained';
+
+  const color = variant === 'danger' ? 'error' : 'primary';
 
   return (
-    <button
-      type={type}
+    <MuiButton
+      variant={muiVariant}
+      size={size}
       disabled={disabled}
       onClick={onClick}
-      className={fullClassName}
+      type={type}
+      color={color}
+      className={className}
+      fullWidth
+      data-testid={testId}
     >
-      <span className={b('content')}>{children}</span>
-    </button>
+      {children}
+    </MuiButton>
   );
 };
 

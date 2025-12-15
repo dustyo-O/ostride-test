@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AuthService } from '@/features/auth/api/auth-service';
+import { AuthService, AuthError } from '@/features/auth/api/auth-service';
 
 /**
  * POST /api/auth/register
@@ -7,18 +7,31 @@ import { AuthService } from '@/features/auth/api/auth-service';
  */
 export async function POST(request: NextRequest) {
   try {
-    // TODO: Implement registration endpoint
     const body = await request.json();
 
-    // TODO: Validate input
-    // TODO: Call AuthService.register
-    // TODO: Return user and token
+    const { email, password } = body;
 
-    return NextResponse.json(
-      { error: 'Not implemented' },
-      { status: 501 }
-    );
+    // Validate input
+    if (!email || !password) {
+      return NextResponse.json(
+        { error: 'Email and password are required' },
+        { status: 400 }
+      );
+    }
+
+    // Call AuthService
+    const result = await AuthService.register({ email, password });
+
+    return NextResponse.json(result, { status: 201 });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.statusCode }
+      );
+    }
+
+    console.error('Registration error:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

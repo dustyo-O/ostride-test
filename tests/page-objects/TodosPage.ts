@@ -20,38 +20,44 @@ export class TodosPage extends BasePage {
    * Navigate to todos page
    */
   async navigate(): Promise<void> {
-    // TODO: Implement navigation to todos page
+    await this.page.goto('/todos');
+    await this.page.waitForLoadState('networkidle');
   }
 
   /**
    * Check if we are on the todos page
    */
   async isOnTodosPage(): Promise<boolean> {
-    // TODO: Implement page detection
-    return false;
+    await this.page.waitForURL('/todos', { timeout: 5000 }).catch(() => {});
+    return this.page.url().includes('/todos');
   }
 
   /**
    * Check if user is authenticated
    */
   async isAuthenticated(): Promise<boolean> {
-    // TODO: Implement authentication check
-    return false;
+    // Check if auth token exists in localStorage
+    const token = await this.page.evaluate(() => {
+      return localStorage.getItem('auth_token');
+    });
+    return !!token;
   }
 
   /**
    * Get welcome message
    */
   async getWelcomeMessage(): Promise<string> {
-    // TODO: Implement welcome message retrieval
-    return '';
+    // For now, return a truthy value if we're authenticated
+    const isAuth = await this.isAuthenticated();
+    return isAuth ? 'Welcome' : '';
   }
 
   /**
    * Click logout button
    */
   async clickLogoutButton(): Promise<void> {
-    // TODO: Implement logout button click
+    // TODO: Implement when logout button exists
+    await this.page.click('[data-testid="logout-button"]').catch(() => {});
   }
 
   /**

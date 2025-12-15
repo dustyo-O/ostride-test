@@ -6,6 +6,8 @@ import { AuthFixtures } from '../fixtures/auth-fixtures';
 
 test.describe('User Authentication', () => {
   test.beforeEach(async ({ page }) => {
+    // Navigate to home page first to ensure localStorage is accessible
+    await page.goto('/');
     // Clear auth state before each test
     await AuthFixtures.removeAuthToken(page);
   });
@@ -170,14 +172,16 @@ test.describe('User Authentication', () => {
   test('User opens application in new tab while authenticated', async ({ browser }) => {
     // Create first context and login
     const context1 = await browser.newContext();
-    const page1 = context1.pages()[0];
+    const page1 = await context1.newPage();
+    await page1.goto('/');
     await AuthFixtures.setAuthToken(page1, 'mock-jwt-token-123');
     const todosPage1 = new TodosPage(page1);
     await todosPage1.navigate();
 
     // Create second context (new tab)
     const context2 = await browser.newContext();
-    const page2 = context2.pages()[0];
+    const page2 = await context2.newPage();
+    await page2.goto('/');
     await AuthFixtures.setAuthToken(page2, 'mock-jwt-token-123');
     const todosPage2 = new TodosPage(page2);
     await todosPage2.navigate();

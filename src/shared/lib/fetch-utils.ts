@@ -2,6 +2,8 @@
  * API fetch utilities
  */
 
+const TOKEN_KEY = 'auth_token';
+
 export type FetchOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
@@ -13,30 +15,64 @@ export const FetchUtils = {
    * Make authenticated API request
    */
   async fetchWithAuth<T>(url: string, options?: FetchOptions): Promise<T> {
-    // TODO: Implement authenticated fetch with token
-    throw new Error('Not implemented');
+    const token = this.getAuthToken();
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(options?.headers || {}),
+    };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const fetchOptions: RequestInit = {
+      method: options?.method || 'GET',
+      headers,
+    };
+
+    if (options?.body) {
+      fetchOptions.body = JSON.stringify(options.body);
+    }
+
+    const response = await fetch(url, fetchOptions);
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Request failed' }));
+      throw new Error(error.error || `HTTP ${response.status}`);
+    }
+
+    return await response.json();
   },
 
   /**
    * Get auth token from storage
    */
   getAuthToken(): string | null {
-    // TODO: Implement token retrieval
-    return null;
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    return localStorage.getItem(TOKEN_KEY);
   },
 
   /**
    * Set auth token in storage
    */
   setAuthToken(token: string): void {
-    // TODO: Implement token storage
+    if (typeof window === 'undefined') {
+      return;
+    }
+    localStorage.setItem(TOKEN_KEY, token);
   },
 
   /**
    * Remove auth token from storage
    */
   removeAuthToken(): void {
-    // TODO: Implement token removal
+    if (typeof window === 'undefined') {
+      return;
+    }
+    localStorage.removeItem(TOKEN_KEY);
   },
 };
 

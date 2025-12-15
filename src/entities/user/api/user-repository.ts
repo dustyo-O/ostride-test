@@ -4,6 +4,7 @@
  */
 
 import { User, CreateUserData } from '../model/types';
+import { randomUUID } from 'crypto';
 
 /**
  * In-memory user storage (temporary)
@@ -15,30 +16,31 @@ export const UserRepository = {
    * Find user by email
    */
   async findByEmail(email: string): Promise<User | null> {
-    // TODO: Implement user lookup by email
-    return null;
+    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    return user || null;
   },
 
   /**
    * Find user by ID
    */
   async findById(id: string): Promise<User | null> {
-    // TODO: Implement user lookup by ID
-    return null;
+    const user = users.find(u => u.id === id);
+    return user || null;
   },
 
   /**
    * Create new user
    */
   async create(data: CreateUserData): Promise<User> {
-    // TODO: Implement user creation
     const user: User = {
-      id: '',
+      id: randomUUID(),
       email: data.email,
       passwordHash: data.passwordHash,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
+
+    users.push(user);
     return user;
   },
 

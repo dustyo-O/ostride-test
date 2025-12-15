@@ -13,65 +13,75 @@ export class RegisterPage extends BasePage {
    * Navigate to registration page
    */
   async navigate(): Promise<void> {
-    // TODO: Implement navigation to registration page
+    await this.page.goto('/register');
+    await this.page.waitForLoadState('networkidle');
   }
 
   /**
    * Enter email in the email field
    */
   async enterEmail(email: string): Promise<void> {
-    // TODO: Implement email input
+    await this.page.getByTestId('email-input').locator('input').fill(email);
   }
 
   /**
    * Enter password in the password field
    */
   async enterPassword(password: string): Promise<void> {
-    // TODO: Implement password input
+    await this.page.getByTestId('password-input').locator('input').fill(password);
   }
 
   /**
    * Enter password confirmation
    */
   async enterPasswordConfirmation(password: string): Promise<void> {
-    // TODO: Implement password confirmation input
+    await this.page.getByTestId('confirm-password-input').locator('input').fill(password);
   }
 
   /**
    * Click the register button
    */
   async clickRegisterButton(): Promise<void> {
-    // TODO: Implement register button click
+    await this.page.getByTestId('register-button').click();
   }
 
   /**
    * Perform complete registration
    */
   async register(email: string, password: string, confirmPassword: string): Promise<void> {
-    // TODO: Implement full registration flow
+    await this.enterEmail(email);
+    await this.enterPassword(password);
+    await this.enterPasswordConfirmation(confirmPassword);
+    await this.clickRegisterButton();
   }
 
   /**
    * Check if error message is displayed
    */
   async hasErrorMessage(message: string): Promise<boolean> {
-    // TODO: Implement error message check
-    return false;
+    try {
+      const errorElement = this.page.getByTestId('error-message');
+      await errorElement.waitFor({ state: 'visible', timeout: 3000 });
+      const text = await errorElement.textContent();
+      return text?.includes(message) || false;
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Check if we are on the registration page
    */
   async isOnRegisterPage(): Promise<boolean> {
-    // TODO: Implement page detection
-    return false;
+    await this.page.waitForURL('/register', { timeout: 5000 }).catch(() => {});
+    return this.page.url().includes('/register');
   }
 
   /**
    * Click link to login page
    */
   async clickLoginLink(): Promise<void> {
-    // TODO: Implement login link click
+    await this.page.getByTestId('login-link').click();
   }
 }
 

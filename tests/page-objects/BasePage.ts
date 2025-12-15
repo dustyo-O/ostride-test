@@ -10,29 +10,30 @@ export class BasePage {
    * Navigate to a specific path
    */
   async goto(path: string): Promise<void> {
-    // TODO: Implement navigation
+    await this.page.goto(path);
+    await this.page.waitForLoadState('networkidle');
   }
 
   /**
    * Wait for page to be fully loaded
    */
   async waitForLoad(): Promise<void> {
-    // TODO: Implement wait logic
+    await this.page.waitForLoadState('networkidle');
   }
 
   /**
    * Get current URL
    */
   async getCurrentUrl(): Promise<string> {
-    // TODO: Implement URL retrieval
-    return '';
+    return this.page.url();
   }
 
   /**
    * Refresh the current page
    */
   async refresh(): Promise<void> {
-    // TODO: Implement page refresh
+    await this.page.reload();
+    await this.waitForLoad();
   }
 }
 

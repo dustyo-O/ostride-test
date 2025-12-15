@@ -1,9 +1,6 @@
 'use client';
 
-import { block } from '@/shared/lib/bem';
-import './Input.module.css';
-
-const b = block('input');
+import TextField from '@mui/material/TextField';
 
 export type InputProps = {
   type?: 'text' | 'email' | 'password';
@@ -14,6 +11,7 @@ export type InputProps = {
   disabled?: boolean;
   label?: string;
   required?: boolean;
+  'data-testid'?: string;
 };
 
 export const Input = ({
@@ -25,26 +23,25 @@ export const Input = ({
   disabled = false,
   label,
   required = false,
+  'data-testid': testId,
 }: InputProps) => {
-  // TODO: Implement input component with BEM classes
   return (
-    <div className={b({ error: !!error, disabled })}>
-      {label && (
-        <label className={b('label')}>
-          {label}
-          {required && ' *'}
-        </label>
-      )}
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        disabled={disabled}
-        className={b('field')}
-      />
-      {error && <span className={b('error')}>{error}</span>}
-    </div>
+    <TextField
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      error={!!error}
+      helperText={error}
+      disabled={disabled}
+      label={label}
+      required={required}
+      fullWidth
+      margin="normal"
+      variant="outlined"
+      data-testid={testId}
+      inputProps={{ 'data-testid': testId }}
+    />
   );
 };
 

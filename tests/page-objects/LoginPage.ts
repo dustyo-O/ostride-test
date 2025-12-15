@@ -13,58 +13,67 @@ export class LoginPage extends BasePage {
    * Navigate to login page
    */
   async navigate(): Promise<void> {
-    // TODO: Implement navigation to login page
+    await this.page.goto('/');
+    await this.page.waitForLoadState('networkidle');
   }
 
   /**
    * Enter email in the email field
    */
   async enterEmail(email: string): Promise<void> {
-    // TODO: Implement email input
+    await this.page.getByTestId('email-input').locator('input').fill(email);
   }
 
   /**
    * Enter password in the password field
    */
   async enterPassword(password: string): Promise<void> {
-    // TODO: Implement password input
+    await this.page.getByTestId('password-input').locator('input').fill(password);
   }
 
   /**
    * Click the login button
    */
   async clickLoginButton(): Promise<void> {
-    // TODO: Implement login button click
+    await this.page.getByTestId('login-button').click();
   }
 
   /**
    * Perform complete login action
    */
   async login(email: string, password: string): Promise<void> {
-    // TODO: Implement full login flow
+    await this.enterEmail(email);
+    await this.enterPassword(password);
+    await this.clickLoginButton();
   }
 
   /**
    * Check if error message is displayed
    */
   async hasErrorMessage(message: string): Promise<boolean> {
-    // TODO: Implement error message check
-    return false;
+    try {
+      const errorElement = this.page.getByTestId('error-message');
+      await errorElement.waitFor({ state: 'visible', timeout: 3000 });
+      const text = await errorElement.textContent();
+      return text?.includes(message) || false;
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Check if we are on the login page
    */
   async isOnLoginPage(): Promise<boolean> {
-    // TODO: Implement page detection
-    return false;
+    await this.page.waitForURL('/', { timeout: 5000 }).catch(() => {});
+    return this.page.url().endsWith('/');
   }
 
   /**
    * Get the link to registration page
    */
   async clickRegisterLink(): Promise<void> {
-    // TODO: Implement register link click
+    await this.page.getByTestId('register-link').click();
   }
 }
 

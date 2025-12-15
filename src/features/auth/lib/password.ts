@@ -11,16 +11,14 @@ export const PasswordUtils = {
    * Hash a password
    */
   async hash(password: string): Promise<string> {
-    // TODO: Implement password hashing
-    return '';
+    return await bcrypt.hash(password, SALT_ROUNDS);
   },
 
   /**
    * Compare password with hash
    */
   async compare(password: string, hash: string): Promise<boolean> {
-    // TODO: Implement password comparison
-    return false;
+    return await bcrypt.compare(password, hash);
   },
 };
 

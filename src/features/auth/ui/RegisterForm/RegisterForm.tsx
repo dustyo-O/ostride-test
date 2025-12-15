@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { block } from '@/shared/lib/bem';
+import { useRouter } from 'next/navigation';
+import { Box, Typography, Alert, Link as MuiLink } from '@mui/material';
 import { Input } from '@/shared/ui/Input/Input';
 import { Button } from '@/shared/ui/Button/Button';
-import './RegisterForm.module.css';
-
-const b = block('register-form');
+import { FetchUtils } from '@/shared/lib/fetch-utils';
+import { ValidationUtils } from '@/shared/lib/validation';
 
 export const RegisterForm = () => {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -17,53 +18,119 @@ export const RegisterForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement registration logic
+    setError('');
+
+    // Client-side validation
+    if (!ValidationUtils.isValidEmail(email)) {
+      setError('Invalid email format');
+      return;
+    }
+
+    if (!ValidationUtils.isValidPassword(password)) {
+      setError('Password must be at least 8 characters');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || 'Registration failed');
+        setLoading(false);
+        return;
+      }
+
+      // Store token
+      FetchUtils.setAuthToken(data.token);
+
+      // Redirect to todos page
+      router.push('/todos');
+    } catch (err) {
+      setError('An error occurred. Please try again.');
+      setLoading(false);
+    }
   };
 
   return (
-    <form className={b()} onSubmit={handleSubmit}>
-      <h1 className={b('title')}>Register</h1>
+    <Box
+      component="form"
+      onSubmit={handleSubmit}
+      sx={{
+        maxWidth: 400,
+        margin: '0 auto',
+        padding: 3,
+      }}
+      data-testid="register-form"
+    >
+      <Typography variant="h4" component="h1" gutterBottom align="center">
+        Register
+      </Typography>
 
-      {error && <div className={b('error')}>{error}</div>}
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} data-testid="error-message">
+          {error}
+        </Alert>
+      )}
 
-      <div className={b('field')}>
-        <Input
-          type="email"
-          label="Email"
-          value={email}
-          onChange={setEmail}
-          required
-        />
-      </div>
+      <Input
+        type="email"
+        label="Email"
+        value={email}
+        onChange={setEmail}
+        required
+        disabled={loading}
+        data-testid="email-input"
+      />
 
-      <div className={b('field')}>
-        <Input
-          type="password"
-          label="Password"
-          value={password}
-          onChange={setPassword}
-          required
-        />
-      </div>
+      <Input
+        type="password"
+        label="Password"
+        value={password}
+        onChange={setPassword}
+        required
+        disabled={loading}
+        placeholder="Min 8 characters"
+        data-testid="password-input"
+      />
 
-      <div className={b('field')}>
-        <Input
-          type="password"
-          label="Confirm Password"
-          value={confirmPassword}
-          onChange={setConfirmPassword}
-          required
-        />
-      </div>
+      <Input
+        type="password"
+        label="Confirm Password"
+        value={confirmPassword}
+        onChange={setConfirmPassword}
+        required
+        disabled={loading}
+        data-testid="confirm-password-input"
+      />
 
-      <Button type="submit" disabled={loading} className={b('submit')}>
-        {loading ? 'Registering...' : 'Register'}
-      </Button>
+      <Box sx={{ mt: 2, mb: 2 }}>
+        <Button type="submit" disabled={loading} data-testid="register-button">
+          {loading ? 'Registering...' : 'Register'}
+        </Button>
+      </Box>
 
-      <p className={b('link')}>
-        Already have an account? <a href="/">Login</a>
-      </p>
-    </form>
+      <Typography align="center">
+        Already have an account?{' '}
+        <MuiLink href="/" data-testid="login-link">
+          Login
+        </MuiLink>
+      </Typography>
+    </Box>
   );
 };
 
