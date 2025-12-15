@@ -1,0 +1,192 @@
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../page-objects/LoginPage';
+import { RegisterPage } from '../page-objects/RegisterPage';
+import { TodosPage } from '../page-objects/TodosPage';
+import { AuthFixtures } from '../fixtures/auth-fixtures';
+
+test.describe('User Authentication', () => {
+  test.beforeEach(async ({ page }) => {
+    // Clear auth state before each test
+    await AuthFixtures.removeAuthToken(page);
+  });
+
+  test('User registers with valid credentials', async ({ page }) => {
+    const registerPage = new RegisterPage(page);
+    const todosPage = new TodosPage(page);
+
+    await AuthFixtures.mockSuccessfulRegistration(page, 'user@example.com');
+
+    await registerPage.navigate();
+    await registerPage.enterEmail('user@example.com');
+    await registerPage.enterPassword('password123');
+    await registerPage.enterPasswordConfirmation('password123');
+    await registerPage.clickRegisterButton();
+
+    expect(await todosPage.isOnTodosPage()).toBe(true);
+    expect(await todosPage.getWelcomeMessage()).toBeTruthy();
+    expect(await todosPage.isAuthenticated()).toBe(true);
+  });
+
+  test('User cannot register with invalid email', async ({ page }) => {
+    const registerPage = new RegisterPage(page);
+
+    await AuthFixtures.mockRegistrationValidationError(page, 'Invalid email format');
+
+    await registerPage.navigate();
+    await registerPage.enterEmail('invalid-email');
+    await registerPage.enterPassword('password123');
+    await registerPage.enterPasswordConfirmation('password123');
+    await registerPage.clickRegisterButton();
+
+    expect(await registerPage.hasErrorMessage('Invalid email format')).toBe(true);
+    expect(await registerPage.isOnRegisterPage()).toBe(true);
+  });
+
+  test('User cannot register with short password', async ({ page }) => {
+    const registerPage = new RegisterPage(page);
+
+    await AuthFixtures.mockRegistrationValidationError(page, 'Password must be at least 8 characters');
+
+    await registerPage.navigate();
+    await registerPage.enterEmail('user@example.com');
+    await registerPage.enterPassword('short');
+    await registerPage.enterPasswordConfirmation('short');
+    await registerPage.clickRegisterButton();
+
+    expect(await registerPage.hasErrorMessage('Password must be at least 8 characters')).toBe(true);
+    expect(await registerPage.isOnRegisterPage()).toBe(true);
+  });
+
+  test('User cannot register with mismatched passwords', async ({ page }) => {
+    const registerPage = new RegisterPage(page);
+
+    await AuthFixtures.mockRegistrationValidationError(page, 'Passwords do not match');
+
+    await registerPage.navigate();
+    await registerPage.enterEmail('user@example.com');
+    await registerPage.enterPassword('password123');
+    await registerPage.enterPasswordConfirmation('different123');
+    await registerPage.clickRegisterButton();
+
+    expect(await registerPage.hasErrorMessage('Passwords do not match')).toBe(true);
+    expect(await registerPage.isOnRegisterPage()).toBe(true);
+  });
+
+  test('User cannot register with existing email', async ({ page }) => {
+    const registerPage = new RegisterPage(page);
+
+    await AuthFixtures.mockRegistrationUserExists(page);
+
+    await registerPage.navigate();
+    await registerPage.enterEmail('existing@example.com');
+    await registerPage.enterPassword('password123');
+    await registerPage.enterPasswordConfirmation('password123');
+    await registerPage.clickRegisterButton();
+
+    expect(await registerPage.hasErrorMessage('User already exists')).toBe(true);
+    expect(await registerPage.isOnRegisterPage()).toBe(true);
+  });
+
+  test('User logs in with valid credentials', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const todosPage = new TodosPage(page);
+
+    await AuthFixtures.mockSuccessfulLogin(page, 'user@example.com');
+
+    await loginPage.navigate();
+    await loginPage.enterEmail('user@example.com');
+    await loginPage.enterPassword('password123');
+    await loginPage.clickLoginButton();
+
+    expect(await todosPage.isOnTodosPage()).toBe(true);
+    expect(await todosPage.isAuthenticated()).toBe(true);
+  });
+
+  test('User cannot login with invalid email', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await AuthFixtures.mockLoginInvalidCredentials(page);
+
+    await loginPage.navigate();
+    await loginPage.enterEmail('wrong@example.com');
+    await loginPage.enterPassword('password123');
+    await loginPage.clickLoginButton();
+
+    expect(await loginPage.hasErrorMessage('Invalid credentials')).toBe(true);
+    expect(await loginPage.isOnLoginPage()).toBe(true);
+  });
+
+  test('User cannot login with invalid password', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await AuthFixtures.mockLoginInvalidCredentials(page);
+
+    await loginPage.navigate();
+    await loginPage.enterEmail('user@example.com');
+    await loginPage.enterPassword('wrongpassword');
+    await loginPage.clickLoginButton();
+
+    expect(await loginPage.hasErrorMessage('Invalid credentials')).toBe(true);
+    expect(await loginPage.isOnLoginPage()).toBe(true);
+  });
+
+  test('User cannot access todos page without authentication', async ({ page }) => {
+    const todosPage = new TodosPage(page);
+    const loginPage = new LoginPage(page);
+
+    await todosPage.navigate();
+
+    expect(await loginPage.isOnLoginPage()).toBe(true);
+  });
+
+  test('User logs out successfully', async ({ page }) => {
+    const todosPage = new TodosPage(page);
+    const loginPage = new LoginPage(page);
+
+    // Setup authenticated state
+    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+    await AuthFixtures.mockSuccessfulLogout(page);
+
+    await todosPage.navigate();
+    await todosPage.clickLogoutButton();
+
+    expect(await loginPage.isOnLoginPage()).toBe(true);
+    expect(await AuthFixtures.getAuthToken(page)).toBeNull();
+  });
+
+  test('User refreshes page while authenticated', async ({ page }) => {
+    const todosPage = new TodosPage(page);
+
+    // Setup authenticated state
+    await AuthFixtures.setAuthToken(page, 'mock-jwt-token-123');
+
+    await todosPage.navigate();
+    await todosPage.refresh();
+
+    expect(await todosPage.isOnTodosPage()).toBe(true);
+    expect(await todosPage.isAuthenticated()).toBe(true);
+  });
+
+  test('User opens application in new tab while authenticated', async ({ browser }) => {
+    // Create first context and login
+    const context1 = await browser.newContext();
+    const page1 = context1.pages()[0];
+    await AuthFixtures.setAuthToken(page1, 'mock-jwt-token-123');
+    const todosPage1 = new TodosPage(page1);
+    await todosPage1.navigate();
+
+    // Create second context (new tab)
+    const context2 = await browser.newContext();
+    const page2 = context2.pages()[0];
+    await AuthFixtures.setAuthToken(page2, 'mock-jwt-token-123');
+    const todosPage2 = new TodosPage(page2);
+    await todosPage2.navigate();
+
+    expect(await todosPage2.isAuthenticated()).toBe(true);
+    expect(await todosPage2.isOnTodosPage()).toBe(true);
+
+    await context1.close();
+    await context2.close();
+  });
+});
+
