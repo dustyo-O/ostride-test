@@ -1,0 +1,32 @@
+.modal {
+  /* TODO: Implement modal styles */
+}
+
+.modal__overlay {
+  /* TODO: Implement overlay styles */
+}
+
+.modal__container {
+  /* TODO: Implement container styles */
+}
+
+.modal__header {
+  /* TODO: Implement header styles */
+}
+
+.modal__title {
+  /* TODO: Implement title styles */
+}
+
+.modal__close-button {
+  /* TODO: Implement close button styles */
+}
+
+.modal__content {
+  /* TODO: Implement content styles */
+}
+
+.modal--open {
+  /* TODO: Implement open state */
+}
+
