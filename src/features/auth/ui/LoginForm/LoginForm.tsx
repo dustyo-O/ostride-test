@@ -81,7 +81,6 @@ export const LoginForm = () => {
         onChange={setEmail}
         required
         disabled={loading}
-        data-testid="email-input"
       />
 
       <Input
@@ -91,7 +90,6 @@ export const LoginForm = () => {
         onChange={setPassword}
         required
         disabled={loading}
-        data-testid="password-input"
       />
 
       <Box sx={{ mt: 2, mb: 2 }}>

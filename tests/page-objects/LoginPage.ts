@@ -21,14 +21,16 @@ export class LoginPage extends BasePage {
    * Enter email in the email field
    */
   async enterEmail(email: string): Promise<void> {
-    await this.page.getByTestId('email-input').locator('input').fill(email);
+    // Material UI adds * via CSS, but getByLabel handles it
+    await this.page.getByLabel('Email *').fill(email);
   }
 
   /**
    * Enter password in the password field
    */
   async enterPassword(password: string): Promise<void> {
-    await this.page.getByTestId('password-input').locator('input').fill(password);
+    // Material UI adds * via CSS, but getByLabel handles it
+    await this.page.getByLabel('Password *').fill(password);
   }
 
   /**

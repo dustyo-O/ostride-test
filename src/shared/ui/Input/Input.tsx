@@ -11,7 +11,6 @@ export type InputProps = {
   disabled?: boolean;
   label?: string;
   required?: boolean;
-  'data-testid'?: string;
 };
 
 export const Input = ({
@@ -23,7 +22,6 @@ export const Input = ({
   disabled = false,
   label,
   required = false,
-  'data-testid': testId,
 }: InputProps) => {
   return (
     <TextField
@@ -39,8 +37,6 @@ export const Input = ({
       fullWidth
       margin="normal"
       variant="outlined"
-      data-testid={testId}
-      inputProps={{ 'data-testid': testId }}
     />
   );
 };

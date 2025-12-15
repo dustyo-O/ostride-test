@@ -94,7 +94,6 @@ export const RegisterForm = () => {
         onChange={setEmail}
         required
         disabled={loading}
-        data-testid="email-input"
       />
 
       <Input
@@ -105,7 +104,6 @@ export const RegisterForm = () => {
         required
         disabled={loading}
         placeholder="Min 8 characters"
-        data-testid="password-input"
       />
 
       <Input
@@ -115,7 +113,6 @@ export const RegisterForm = () => {
         onChange={setConfirmPassword}
         required
         disabled={loading}
-        data-testid="confirm-password-input"
       />
 
       <Box sx={{ mt: 2, mb: 2 }}>
