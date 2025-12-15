@@ -1,0 +1,115 @@
+feature: TODO Filtering and Search
+description: |
+  As a user
+  I want to filter and search my TODO items
+  So that I can quickly find specific tasks
+
+background:
+  - given: the application is running
+  - and: the database is empty
+
+scenarios:
+  - name: User filters todos by completion status - All
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Todo 1
+            completed: false
+          - title: Todo 2
+            completed: true
+          - title: Todo 3
+            completed: false
+      - when: I am on the todos page
+      - and: I select filter "All"
+      - then: I should see 3 todos
+
+  - name: User filters todos by completion status - Completed
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Todo 1
+            completed: false
+          - title: Todo 2
+            completed: true
+          - title: Todo 3
+            completed: false
+      - when: I am on the todos page
+      - and: I select filter "Completed"
+      - then: I should see 1 todo
+      - and: I should see the todo "Todo 2"
+
+  - name: User filters todos by completion status - Incomplete
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Todo 1
+            completed: false
+          - title: Todo 2
+            completed: true
+          - title: Todo 3
+            completed: false
+      - when: I am on the todos page
+      - and: I select filter "Incomplete"
+      - then: I should see 2 todos
+      - and: I should see the todo "Todo 1"
+      - and: I should see the todo "Todo 3"
+
+  - name: User searches todos by title
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Buy groceries
+          - title: Buy new laptop
+          - title: Call dentist
+      - when: I am on the todos page
+      - and: I enter search term "buy"
+      - then: I should see 2 todos
+      - and: I should see the todo "Buy groceries"
+      - and: I should see the todo "Buy new laptop"
+      - and: I should not see the todo "Call dentist"
+
+  - name: User searches todos with no results
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Buy groceries
+          - title: Call dentist
+      - when: I am on the todos page
+      - and: I enter search term "nonexistent"
+      - then: I should see 0 todos
+      - and: I should see a "No todos found" message
+
+  - name: User clears search filter
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Buy groceries
+          - title: Call dentist
+      - and: I am on the todos page
+      - and: I have entered search term "buy"
+      - when: I clear the search field
+      - then: I should see 2 todos
+
+  - name: User combines filter and search
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Buy groceries
+            completed: false
+          - title: Buy laptop
+            completed: true
+          - title: Call dentist
+            completed: false
+      - when: I am on the todos page
+      - and: I enter search term "buy"
+      - and: I select filter "Completed"
+      - then: I should see 1 todo
+      - and: I should see the todo "Buy laptop"
+

@@ -1,0 +1,123 @@
+feature: User Authentication
+description: |
+  As a user
+  I want to register, login, and logout
+  So that I can securely access my personal TODO items
+
+background:
+  - given: the application is running
+  - and: the database is empty
+
+scenarios:
+  - name: User registers with valid credentials
+    steps:
+      - given: I am on the registration page
+      - when: I enter email "user@example.com"
+      - and: I enter password "password123"
+      - and: I enter password confirmation "password123"
+      - and: I click the register button
+      - then: I should be redirected to the todos page
+      - and: I should see a welcome message
+      - and: I should be authenticated
+
+  - name: User cannot register with invalid email
+    steps:
+      - given: I am on the registration page
+      - when: I enter email "invalid-email"
+      - and: I enter password "password123"
+      - and: I enter password confirmation "password123"
+      - and: I click the register button
+      - then: I should see an error message "Invalid email format"
+      - and: I should remain on the registration page
+
+  - name: User cannot register with short password
+    steps:
+      - given: I am on the registration page
+      - when: I enter email "user@example.com"
+      - and: I enter password "short"
+      - and: I enter password confirmation "short"
+      - and: I click the register button
+      - then: I should see an error message "Password must be at least 8 characters"
+      - and: I should remain on the registration page
+
+  - name: User cannot register with mismatched passwords
+    steps:
+      - given: I am on the registration page
+      - when: I enter email "user@example.com"
+      - and: I enter password "password123"
+      - and: I enter password confirmation "different123"
+      - and: I click the register button
+      - then: I should see an error message "Passwords do not match"
+      - and: I should remain on the registration page
+
+  - name: User cannot register with existing email
+    steps:
+      - given: a user exists with email "existing@example.com"
+      - and: I am on the registration page
+      - when: I enter email "existing@example.com"
+      - and: I enter password "password123"
+      - and: I enter password confirmation "password123"
+      - and: I click the register button
+      - then: I should see an error message "User already exists"
+      - and: I should remain on the registration page
+
+  - name: User logs in with valid credentials
+    steps:
+      - given: a user exists with email "user@example.com" and password "password123"
+      - and: I am on the login page
+      - when: I enter email "user@example.com"
+      - and: I enter password "password123"
+      - and: I click the login button
+      - then: I should be redirected to the todos page
+      - and: I should be authenticated
+
+  - name: User cannot login with invalid email
+    steps:
+      - given: a user exists with email "user@example.com" and password "password123"
+      - and: I am on the login page
+      - when: I enter email "wrong@example.com"
+      - and: I enter password "password123"
+      - and: I click the login button
+      - then: I should see an error message "Invalid credentials"
+      - and: I should remain on the login page
+
+  - name: User cannot login with invalid password
+    steps:
+      - given: a user exists with email "user@example.com" and password "password123"
+      - and: I am on the login page
+      - when: I enter email "user@example.com"
+      - and: I enter password "wrongpassword"
+      - and: I click the login button
+      - then: I should see an error message "Invalid credentials"
+      - and: I should remain on the login page
+
+  - name: User cannot access todos page without authentication
+    steps:
+      - given: I am not authenticated
+      - when: I try to access the todos page
+      - then: I should be redirected to the login page
+
+  - name: User logs out successfully
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - when: I click the logout button
+      - then: I should be redirected to the login page
+      - and: I should not be authenticated
+
+  - name: User refreshes page while authenticated
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - when: I refresh the page
+      - then: I should remain on the todos page
+      - and: I should still be authenticated
+      - and: I should see my todos
+
+  - name: User opens application in new tab while authenticated
+    steps:
+      - given: I am logged in as "user@example.com" in one tab
+      - when: I open the application in a new tab
+      - then: I should be authenticated in the new tab
+      - and: I should be able to access the todos page
+

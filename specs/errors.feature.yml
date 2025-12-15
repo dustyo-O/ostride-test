@@ -1,0 +1,97 @@
+feature: Error Handling
+description: |
+  As a user
+  I want to receive clear error messages when something goes wrong
+  So that I can understand and resolve issues
+
+background:
+  - given: the application is running
+
+scenarios:
+  - name: User experiences network error during todo creation
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - and: the network is unavailable
+      - when: I enter todo title "Buy groceries"
+      - and: I click the add todo button
+      - then: I should see an error message "Unable to create todo. Please try again."
+      - and: the todo should not be added to the list
+
+  - name: User experiences network error during todo update
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have a todo "Buy groceries"
+      - and: I am on the todos page
+      - and: the network is unavailable
+      - when: I click the edit button for "Buy groceries"
+      - and: I change the title to "Buy groceries and supplies"
+      - and: I click the save button
+      - then: I should see an error message "Unable to update todo. Please try again."
+      - and: the todo should not be changed
+
+  - name: User experiences network error during todo deletion
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have a todo "Buy groceries"
+      - and: I am on the todos page
+      - and: the network is unavailable
+      - when: I click the delete button for "Buy groceries"
+      - then: I should see an error message "Unable to delete todo. Please try again."
+      - and: the todo should still exist
+
+  - name: User token expires during session
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - and: my authentication token has expired
+      - when: I try to create a new todo
+      - then: I should be redirected to the login page
+      - and: I should see a message "Session expired. Please login again."
+
+  - name: User receives validation error for empty title
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - when: I leave todo title empty
+      - and: I click the add todo button
+      - then: I should see a validation error "Title is required"
+      - and: the form should remain open
+      - and: the todo should not be added
+
+  - name: Server error during registration
+    steps:
+      - given: I am on the registration page
+      - and: the server is experiencing errors
+      - when: I enter email "user@example.com"
+      - and: I enter password "password123"
+      - and: I enter password confirmation "password123"
+      - and: I click the register button
+      - then: I should see an error message "Server error. Please try again later."
+      - and: I should remain on the registration page
+
+  - name: Server error during login
+    steps:
+      - given: a user exists with email "user@example.com" and password "password123"
+      - and: I am on the login page
+      - and: the server is experiencing errors
+      - when: I enter email "user@example.com"
+      - and: I enter password "password123"
+      - and: I click the login button
+      - then: I should see an error message "Server error. Please try again later."
+      - and: I should remain on the login page
+
+  - name: User tries to edit non-existent todo
+    steps:
+      - given: I am logged in as "user@example.com"
+      - when: I try to edit todo with id "non-existent-id"
+      - then: I should receive a not found error
+      - and: I should see an error message "Todo not found"
+
+  - name: User tries to delete non-existent todo
+    steps:
+      - given: I am logged in as "user@example.com"
+      - when: I try to delete todo with id "non-existent-id"
+      - then: I should receive a not found error
+      - and: I should see an error message "Todo not found"
+

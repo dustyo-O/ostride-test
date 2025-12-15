@@ -1,0 +1,131 @@
+feature: TODO Management
+description: |
+  As an authenticated user
+  I want to create, view, edit, and delete my TODO items
+  So that I can manage my tasks effectively
+
+background:
+  - given: the application is running
+  - and: the database is empty
+
+scenarios:
+  - name: User views empty todo list
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have no todos
+      - when: I am on the todos page
+      - then: I should see an empty state message
+      - and: I should see the add todo form
+
+  - name: User creates a new todo with title only
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - when: I enter todo title "Buy groceries"
+      - and: I click the add todo button
+      - then: I should see the todo "Buy groceries" in the list
+      - and: the todo should not be completed
+      - and: the todo should have no description
+
+  - name: User creates a new todo with title and description
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - when: I enter todo title "Buy groceries"
+      - and: I enter todo description "Milk, bread, eggs"
+      - and: I click the add todo button
+      - then: I should see the todo "Buy groceries" in the list
+      - and: the todo should have description "Milk, bread, eggs"
+
+  - name: User cannot create todo without title
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I am on the todos page
+      - when: I leave todo title empty
+      - and: I click the add todo button
+      - then: I should see a validation error "Title is required"
+      - and: the todo should not be added to the list
+
+  - name: User views their todos
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Buy groceries
+            description: Milk, bread, eggs
+            completed: false
+          - title: Call dentist
+            description: Schedule checkup
+            completed: false
+          - title: Finish report
+            description: null
+            completed: true
+      - when: I am on the todos page
+      - then: I should see 3 todos
+      - and: I should see todo "Buy groceries" with description "Milk, bread, eggs"
+      - and: I should see todo "Call dentist" with description "Schedule checkup"
+      - and: I should see todo "Finish report" marked as completed
+
+  - name: User marks todo as completed
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have a todo "Buy groceries" that is not completed
+      - when: I am on the todos page
+      - and: I click the checkbox for "Buy groceries"
+      - then: the todo "Buy groceries" should be marked as completed
+
+  - name: User marks completed todo as not completed
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have a todo "Buy groceries" that is completed
+      - when: I am on the todos page
+      - and: I click the checkbox for "Buy groceries"
+      - then: the todo "Buy groceries" should be marked as not completed
+
+  - name: User edits todo title
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have a todo "Buy groceries"
+      - when: I am on the todos page
+      - and: I click the edit button for "Buy groceries"
+      - and: I change the title to "Buy groceries and supplies"
+      - and: I click the save button
+      - then: I should see the todo "Buy groceries and supplies" in the list
+      - and: I should not see the todo "Buy groceries" in the list
+
+  - name: User edits todo description
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have a todo "Buy groceries" with description "Milk, bread"
+      - when: I am on the todos page
+      - and: I click the edit button for "Buy groceries"
+      - and: I change the description to "Milk, bread, eggs, cheese"
+      - and: I click the save button
+      - then: the todo "Buy groceries" should have description "Milk, bread, eggs, cheese"
+
+  - name: User cancels editing todo
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have a todo "Buy groceries"
+      - when: I am on the todos page
+      - and: I click the edit button for "Buy groceries"
+      - and: I change the title to "Something else"
+      - and: I click the cancel button
+      - then: I should see the todo "Buy groceries" in the list
+      - and: the todo should not be changed
+
+  - name: User deletes a todo
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos
+        data:
+          - title: Buy groceries
+            description: Milk, bread
+          - title: Call dentist
+            description: null
+      - when: I am on the todos page
+      - and: I click the delete button for "Buy groceries"
+      - then: I should see 1 todo
+      - and: I should not see the todo "Buy groceries" in the list
+      - and: I should see the todo "Call dentist" in the list
+

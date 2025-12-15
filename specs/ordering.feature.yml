@@ -1,0 +1,113 @@
+feature: TODO Ordering
+description: |
+  As a user
+  I want to reorder my TODO items with drag and drop
+  So that I can prioritize my tasks
+
+background:
+  - given: the application is running
+  - and: the database is empty
+
+scenarios:
+  - name: User views todos in correct order
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos in order
+        data:
+          - title: Todo 1
+            order: 0
+          - title: Todo 2
+            order: 1
+          - title: Todo 3
+            order: 2
+      - when: I am on the todos page
+      - then: the todos should be displayed in order
+        expected:
+          - Todo 1
+          - Todo 2
+          - Todo 3
+
+  - name: User reorders todos with drag and drop
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos in order
+        data:
+          - title: Todo 1
+            order: 0
+          - title: Todo 2
+            order: 1
+          - title: Todo 3
+            order: 2
+      - when: I am on the todos page
+      - and: I drag "Todo 3" and drop it before "Todo 1"
+      - then: the todos should be in order
+        expected:
+          - title: Todo 3
+            order: 0
+          - title: Todo 1
+            order: 1
+          - title: Todo 2
+            order: 2
+
+  - name: User reorders todos by dragging to middle position
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos in order
+        data:
+          - title: Todo 1
+            order: 0
+          - title: Todo 2
+            order: 1
+          - title: Todo 3
+            order: 2
+      - when: I am on the todos page
+      - and: I drag "Todo 1" and drop it after "Todo 2"
+      - then: the todos should be in order
+        expected:
+          - title: Todo 2
+            order: 0
+          - title: Todo 1
+            order: 1
+          - title: Todo 3
+            order: 2
+
+  - name: New todos are added at the end of the list
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos in order
+        data:
+          - title: Todo 1
+            order: 0
+          - title: Todo 2
+            order: 1
+      - when: I am on the todos page
+      - and: I add a new todo "Todo 3"
+      - then: the todos should be in order
+        expected:
+          - title: Todo 1
+            order: 0
+          - title: Todo 2
+            order: 1
+          - title: Todo 3
+            order: 2
+
+  - name: Deleting a todo maintains order of remaining todos
+    steps:
+      - given: I am logged in as "user@example.com"
+      - and: I have the following todos in order
+        data:
+          - title: Todo 1
+            order: 0
+          - title: Todo 2
+            order: 1
+          - title: Todo 3
+            order: 2
+      - when: I am on the todos page
+      - and: I delete the todo "Todo 2"
+      - then: the todos should be in order
+        expected:
+          - title: Todo 1
+            order: 0
+          - title: Todo 3
+            order: 2
+

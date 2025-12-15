@@ -1,0 +1,50 @@
+feature: User Data Isolation
+description: |
+  As a user
+  I want to see and manage only my own TODO items
+  So that my data remains private and secure
+
+background:
+  - given: the application is running
+  - and: the database is empty
+
+scenarios:
+  - name: User cannot see other users' todos
+    steps:
+      - given: a user "user1@example.com" has the following todos
+        data:
+          - title: User 1 todo
+          - title: User 1 another todo
+      - and: a user "user2@example.com" has the following todos
+        data:
+          - title: User 2 todo
+      - when: I am logged in as "user1@example.com"
+      - and: I am on the todos page
+      - then: I should see 2 todos
+      - and: I should see the todo "User 1 todo"
+      - and: I should see the todo "User 1 another todo"
+      - and: I should not see the todo "User 2 todo"
+
+  - name: User cannot edit other users' todos via API
+    steps:
+      - given: a user "user1@example.com" has a todo with id "todo-123" and title "User 1 todo"
+      - and: I am logged in as "user2@example.com"
+      - when: I try to edit todo with id "todo-123"
+      - then: I should receive a forbidden error
+      - and: the todo should not be changed
+
+  - name: User cannot delete other users' todos via API
+    steps:
+      - given: a user "user1@example.com" has a todo with id "todo-123" and title "User 1 todo"
+      - and: I am logged in as "user2@example.com"
+      - when: I try to delete todo with id "todo-123"
+      - then: I should receive a forbidden error
+      - and: the todo should still exist
+
+  - name: User cannot view other users' todos via API
+    steps:
+      - given: a user "user1@example.com" has a todo with id "todo-123" and title "User 1 todo"
+      - and: I am logged in as "user2@example.com"
+      - when: I try to get todo with id "todo-123"
+      - then: I should receive a forbidden error
+
